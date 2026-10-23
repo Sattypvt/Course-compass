@@ -1,0 +1,141 @@
+export interface Course {
+  id: string;
+  title: string;
+  description: string | null;
+  provider: string | null;
+  category: string | null;
+  difficulty: string | null;
+  duration_hours: number | null;
+  duration_text: string | null;
+  price: number | null;
+  is_free: boolean;
+  skills: string[];
+  course_url: string | null;
+  rating: number | null;
+  students_count: number | null;
+  image_url: string | null;
+}
+
+export interface Career {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string | null;
+  icon_name: string | null;
+  avg_salary: string | null;
+  required_skills: string[];
+  qualifications: string[];
+  suggested_projects: string[];
+  resources: string[];
+}
+
+export interface CareerRoadmap {
+  id: string;
+  career_id: string;
+  stage_order: number;
+  stage_title: string;
+  description: string | null;
+  skills: string[];
+  projects: string[];
+  resources: string[];
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string | null;
+  description: string | null;
+  required_skills: string[];
+  location: string | null;
+  is_remote: boolean;
+  experience_level: string | null;
+  salary_range: string | null;
+  job_type: string | null;
+  application_url: string | null;
+  posted_at: string;
+}
+
+export interface Internship {
+  id: string;
+  title: string;
+  company: string | null;
+  description: string | null;
+  required_skills: string[];
+  location: string | null;
+  is_remote: boolean;
+  duration_weeks: number | null;
+  stipend: string | null;
+  eligibility: string | null;
+  application_url: string | null;
+  posted_at: string;
+}
+
+export interface Mentor {
+  id: string;
+  name: string;
+  title: string | null;
+  company: string | null;
+  expertise: string[];
+  bio: string | null;
+  experience_years: number | null;
+  avatar_url: string | null;
+  linkedin_url: string | null;
+  is_demo: boolean;
+}
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  bio: string | null;
+  education_level: string | null;
+  field_of_interest: string[];
+  skills: string[];
+  career_goal: string | null;
+}
+
+export interface SavedCourse {
+  id: string;
+  user_id: string;
+  course_id: string;
+  created_at: string;
+  course?: Course;
+}
+
+export interface Recommendation {
+  id: string;
+  user_id: string;
+  course_id: string;
+  reason: string | null;
+  match_score: number | null;
+  missing_skills: string[];
+  source: string | null;
+  created_at: string;
+  course?: Course;
+}
+
+export interface RoadmapProgress {
+  id: string;
+  user_id: string;
+  roadmap_stage_id: string;
+  completed: boolean;
+  completed_at: string | null;
+}
+
+export interface UserPreferences {
+  education_level: string;
+  field_of_interest: string[];
+  existing_skills: string[];
+  learning_style: string;
+  career_goal: string;
+  budget: string;
+  available_time: string;
+}
+
+export interface RecommendationResult {
+  course: Course;
+  reason: string;
+  match_score: number;
+  missing_skills: string[];
+  source: 'rule-based' | 'ai';
+}
