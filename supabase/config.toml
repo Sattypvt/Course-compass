@@ -1,2 +1,5 @@
 [functions.ai-recommendations]
 verify_jwt = true
+
+[functions.ai-roadmap]
+verify_jwt = true

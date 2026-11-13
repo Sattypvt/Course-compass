@@ -158,3 +158,28 @@ export interface AIRecommendationResponse {
   }[];
   source: 'ai' | 'rule-based';
 }
+
+export interface AIRoadmapMilestone {
+  id?: string;
+  stage_order: number;
+  stage_title: string;
+  description: string;
+  skills: string[];
+  projects: string[];
+  resources: string[];
+  certifications: string[];
+  portfolio_suggestions: string[];
+  estimated_duration: string;
+  completed: boolean;
+  completed_at: string | null;
+}
+
+export interface AIRoadmap {
+  id: string;
+  target_career: string;
+  current_skills: string[];
+  summary: string | null;
+  estimated_timeline: string | null;
+  created_at: string;
+  milestones?: AIRoadmapMilestone[];
+}

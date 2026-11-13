@@ -11,6 +11,8 @@ import Jobs from '@/pages/Jobs';
 import Internships from '@/pages/Internships';
 import Dashboard from '@/pages/Dashboard';
 import Mentors from '@/pages/Mentors';
+import RoadmapGenerator from '@/pages/RoadmapGenerator';
+import RoadmapDetail from '@/pages/RoadmapDetail';
 import Pricing from '@/pages/Pricing';
 import SourceCode from '@/pages/SourceCode';
 import Login from '@/pages/Login';
@@ -43,6 +45,8 @@ function AppRoutes() {
           <Route path="/jobs" element={<Jobs />} />
           <Route path="/internships" element={<Internships />} />
           <Route path="/mentors" element={<Mentors />} />
+          <Route path="/roadmap-generator" element={<RoadmapGenerator />} />
+          <Route path="/roadmap/:id" element={<RoadmapDetail />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/source-code" element={<SourceCode />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
