@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Loader2, Sparkles, Check, GraduationCap, Briefcase, Wrench, BookOpen, Target, DollarSign, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Sparkles, Check, GraduationCap, Briefcase, Wrench, BookOpen, Target, DollarSign, Clock, CalendarDays, BookMarked } from 'lucide-react';
 import { Course, UserPreferences, RecommendationResult } from '@/types';
 import { generateRecommendations } from '@/lib/recommendations';
+import { fetchAIRecommendations, saveRecommendations } from '@/lib/aiRecommendations';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 
@@ -11,6 +12,8 @@ interface Props {
 }
 
 const educationLevels = ['High School', 'Some College', 'Diploma', "Bachelor's Degree", "Master's Degree", 'PhD', 'Self-Taught'];
+const academicYears = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Final Year', 'Graduated', 'Not a student'];
+const degrees = ['Computer Science', 'Information Technology', 'Electronics / Electrical', 'Mechanical / Civil', 'Business / Commerce', 'Science (Math, Physics, etc.)', 'Arts / Humanities', 'Other / Non-technical'];
 const fieldsOfInterest = ['Web Development', 'AI & Machine Learning', 'Data Analytics', 'Cybersecurity', 'Cloud Computing', 'UI/UX Design', 'Mobile Development', 'Computer Science', 'Data Science'];
 const skillsList = ['Python', 'JavaScript', 'HTML', 'CSS', 'React', 'Node.js', 'SQL', 'Java', 'C++', 'Git', 'Linux', 'Docker', 'AWS', 'Figma', 'Tableau', 'Machine Learning', 'Statistics', 'Networking'];
 const learningStyles = ['Video-based learning', 'Hands-on projects', 'Reading documentation', 'Interactive exercises', 'Mixed approach'];
@@ -20,6 +23,8 @@ const timeOptions = ['Few hours per week', 'Part-time (10-15 hrs/week)', 'Modera
 
 const steps = [
   { title: 'Education Level', icon: GraduationCap, key: 'education_level' },
+  { title: 'Academic Year', icon: CalendarDays, key: 'academic_year' },
+  { title: 'Degree / Branch', icon: BookMarked, key: 'degree' },
   { title: 'Field of Interest', icon: Briefcase, key: 'field_of_interest' },
   { title: 'Existing Skills', icon: Wrench, key: 'existing_skills' },
   { title: 'Learning Style', icon: BookOpen, key: 'learning_style' },
@@ -37,6 +42,8 @@ export default function CourseFinder({ courses }: Props) {
 
   const [prefs, setPrefs] = useState<UserPreferences>({
     education_level: '',
+    academic_year: '',
+    degree: '',
     field_of_interest: [],
     existing_skills: [],
     learning_style: '',
@@ -44,6 +51,7 @@ export default function CourseFinder({ courses }: Props) {
     budget: '',
     available_time: '',
   });
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   const toggleArrayValue = (key: 'field_of_interest' | 'existing_skills', value: string) => {
     setPrefs((prev) => {
@@ -72,8 +80,47 @@ export default function CourseFinder({ courses }: Props) {
 
   const handleFind = async () => {
     setLoading(true);
-    const recs = generateRecommendations(courses, prefs);
-    setResults(recs);
+    setAiNotice(null);
+
+    let finalResults: RecommendationResult[] = [];
+    let notice: string | null = null;
+
+    try {
+      const ai = await fetchAIRecommendations(prefs);
+      const byId = new Map(courses.map((c) => [c.id, c]));
+      finalResults = ai.recommendations
+        .map((r) => {
+          const course = byId.get(r.course_id);
+          if (!course) return null;
+          const result: RecommendationResult = {
+            course,
+            reason: r.reason,
+            match_score: r.match_score,
+            missing_skills: r.missing_skills,
+            prerequisites: r.prerequisites,
+            source: 'ai',
+          };
+          return result;
+        })
+        .filter((r): r is RecommendationResult => r !== null);
+      if (ai.skill_gaps.length > 0) {
+        notice = `AI skill-gap focus: ${ai.skill_gaps.slice(0, 4).join(', ')}`;
+      }
+    } catch (aiErr) {
+      const fb = aiErr as Error & { fallback?: boolean };
+      if (fb.fallback) {
+        notice = 'AI is unavailable right now — showing rule-based recommendations instead.';
+      } else {
+        notice = fb.message;
+      }
+    }
+
+    if (finalResults.length === 0) {
+      finalResults = generateRecommendations(courses, prefs);
+    }
+
+    setResults(finalResults);
+    setAiNotice(notice);
 
     if (user) {
       await supabase.from('user_preferences').upsert({
@@ -81,19 +128,7 @@ export default function CourseFinder({ courses }: Props) {
         ...prefs,
       }, { onConflict: 'user_id' });
 
-      await supabase.from('recommendations').delete().eq('user_id', user.id);
-      if (recs.length > 0) {
-        await supabase.from('recommendations').insert(
-          recs.map((r) => ({
-            user_id: user.id,
-            course_id: r.course.id,
-            reason: r.reason,
-            match_score: r.match_score,
-            missing_skills: r.missing_skills,
-            source: r.source,
-          }))
-        );
-      }
+      await saveRecommendations(user.id, finalResults);
     }
 
     setLoading(false);
@@ -104,6 +139,8 @@ export default function CourseFinder({ courses }: Props) {
     setStep(0);
     setPrefs({
       education_level: '',
+      academic_year: '',
+      degree: '',
       field_of_interest: [],
       existing_skills: [],
       learning_style: '',
@@ -135,9 +172,13 @@ export default function CourseFinder({ courses }: Props) {
           <p className="mt-2 text-sm text-slate-500">
             Based on your preferences, here are the best-matched courses for you.
           </p>
-          <p className="mt-1 text-xs text-amber-600">
-            Powered by rule-based matching (fallback engine). Recommendations are based on course metadata and your inputs.
-          </p>
+          {aiNotice ? (
+            <p className="mt-1 text-xs text-amber-600">{aiNotice}</p>
+          ) : (
+            <p className="mt-1 text-xs text-violet-600">
+              Personalized with AI — explanations reference your profile and goals.
+            </p>
+          )}
         </div>
 
         {results.length === 0 ? (
@@ -286,12 +327,14 @@ export default function CourseFinder({ courses }: Props) {
           <h3 className="text-xl font-bold text-slate-900">{steps[step].title}</h3>
           <p className="mt-1 text-sm text-slate-500">
             {step === 0 && 'What is your highest level of education?'}
-            {step === 1 && 'Select one or more fields that interest you'}
-            {step === 2 && 'Select skills you already have (if any)'}
-            {step === 3 && 'How do you prefer to learn?'}
-            {step === 4 && 'What career are you aiming for?'}
-            {step === 5 && 'What is your budget for learning?'}
-            {step === 6 && 'How much time can you dedicate to learning?'}
+            {step === 1 && 'Which year are you currently in?'}
+            {step === 2 && 'What are you studying (or your highest qualification)?'}
+            {step === 3 && 'Select one or more fields that interest you'}
+            {step === 4 && 'Select skills you already have (if any)'}
+            {step === 5 && 'How do you prefer to learn?'}
+            {step === 6 && 'What career are you aiming for?'}
+            {step === 7 && 'What is your budget for learning?'}
+            {step === 8 && 'How much time can you dedicate to learning?'}
           </p>
         </div>
 
@@ -309,6 +352,42 @@ export default function CourseFinder({ courses }: Props) {
                 }`}
               >
                 {level}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {currentKey === 'academic_year' && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {academicYears.map((year) => (
+              <button
+                key={year}
+                onClick={() => setPrefs({ ...prefs, academic_year: year })}
+                className={`rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all ${
+                  currentValue === year
+                    ? 'border-violet-500 bg-violet-50 text-violet-700'
+                    : 'border-slate-200 text-slate-700 hover:border-violet-300'
+                }`}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {currentKey === 'degree' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {degrees.map((degree) => (
+              <button
+                key={degree}
+                onClick={() => setPrefs({ ...prefs, degree })}
+                className={`rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all ${
+                  currentValue === degree
+                    ? 'border-violet-500 bg-violet-50 text-violet-700'
+                    : 'border-slate-200 text-slate-700 hover:border-violet-300'
+                }`}
+              >
+                {degree}
               </button>
             ))}
           </div>

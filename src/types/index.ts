@@ -124,6 +124,8 @@ export interface RoadmapProgress {
 
 export interface UserPreferences {
   education_level: string;
+  academic_year: string;
+  degree: string;
   field_of_interest: string[];
   existing_skills: string[];
   learning_style: string;
@@ -137,5 +139,22 @@ export interface RecommendationResult {
   reason: string;
   match_score: number;
   missing_skills: string[];
+  prerequisites: string[];
   source: 'rule-based' | 'ai';
+}
+
+export interface AIRecommendationResponse {
+  recommendations: {
+    course_id: string;
+    match_score: number;
+    reason: string;
+    missing_skills: string[];
+    prerequisites: string[];
+  }[];
+  skill_gaps: string[];
+  alternatives: {
+    course_id: string;
+    reason: string;
+  }[];
+  source: 'ai' | 'rule-based';
 }

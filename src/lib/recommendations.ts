@@ -16,6 +16,7 @@ export function generateRecommendations(
     let score = 0;
     const reasons: string[] = [];
     const missingSkills: string[] = [];
+    const prerequisites = course.skills.slice(0, 2);
 
     // Category / field of interest match (highest weight)
     if (course.category && prefs.field_of_interest.length > 0) {
@@ -132,6 +133,7 @@ export function generateRecommendations(
         reason: reasons.length > 0 ? reasons.join('. ') : 'General match based on your preferences',
         match_score: Math.min(score, 100),
         missing_skills: missingSkills.slice(0, 5),
+        prerequisites,
         source: 'rule-based',
       });
     }
