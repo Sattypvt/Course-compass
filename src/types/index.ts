@@ -183,3 +183,17 @@ export interface AIRoadmap {
   created_at: string;
   milestones?: AIRoadmapMilestone[];
 }
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}

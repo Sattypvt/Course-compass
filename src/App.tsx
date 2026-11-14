@@ -13,6 +13,7 @@ import Dashboard from '@/pages/Dashboard';
 import Mentors from '@/pages/Mentors';
 import RoadmapGenerator from '@/pages/RoadmapGenerator';
 import RoadmapDetail from '@/pages/RoadmapDetail';
+import AIMentor from '@/pages/AIMentor';
 import Pricing from '@/pages/Pricing';
 import SourceCode from '@/pages/SourceCode';
 import Login from '@/pages/Login';
@@ -47,6 +48,7 @@ function AppRoutes() {
           <Route path="/mentors" element={<Mentors />} />
           <Route path="/roadmap-generator" element={<RoadmapGenerator />} />
           <Route path="/roadmap/:id" element={<RoadmapDetail />} />
+          <Route path="/ai-mentor" element={<AIMentor />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/source-code" element={<SourceCode />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
