@@ -6,11 +6,10 @@ import { useAuth } from '@/context/AuthContext';
 const navLinks = [
   { label: 'Courses', path: '/courses' },
   { label: 'Careers', path: '/careers' },
+  { label: 'Roadmaps', path: '/roadmap-generator' },
   { label: 'Jobs', path: '/jobs' },
   { label: 'Internships', path: '/internships' },
   { label: 'Mentors', path: '/mentors' },
-  { label: 'Pricing', path: '/pricing' },
-  { label: 'Source Code', path: '/source-code' },
 ];
 
 export default function Navbar() {

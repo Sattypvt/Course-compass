@@ -4,6 +4,10 @@
     "ai-recommendations": {
       "hasChanged": false,
       "hash": "48ab0ba143cb5350c4416c0e6e799b6a633cb401e470eb1a400c5f2841518c9d"
+    },
+    "ai-roadmap": {
+      "hasChanged": false,
+      "hash": "03826814350a0ccb5d5a8eea151f9e7a9a72cb4e84ada40bf5457a7fd1d503a7"
     }
   }
 }
