@@ -14,6 +14,7 @@ import Mentors from '@/pages/Mentors';
 import RoadmapGenerator from '@/pages/RoadmapGenerator';
 import RoadmapDetail from '@/pages/RoadmapDetail';
 import AIMentor from '@/pages/AIMentor';
+import ResumeAnalyzer from '@/pages/ResumeAnalyzer';
 import Pricing from '@/pages/Pricing';
 import SourceCode from '@/pages/SourceCode';
 import Login from '@/pages/Login';
@@ -49,6 +50,7 @@ function AppRoutes() {
           <Route path="/roadmap-generator" element={<RoadmapGenerator />} />
           <Route path="/roadmap/:id" element={<RoadmapDetail />} />
           <Route path="/ai-mentor" element={<AIMentor />} />
+          <Route path="/resume-analyzer" element={<ProtectedRoute><ResumeAnalyzer /></ProtectedRoute>} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/source-code" element={<SourceCode />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

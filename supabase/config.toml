@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.ai-mentor]
 verify_jwt = true
+
+[functions.ai-resume]
+verify_jwt = true

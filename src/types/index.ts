@@ -197,3 +197,18 @@ export interface ChatConversation {
   created_at: string;
   updated_at: string;
 }
+
+export interface ResumeAnalysis {
+  id: string;
+  file_name: string;
+  target_role: string;
+  extracted_skills: string[];
+  education: string[];
+  experience: string[];
+  missing_skills: string[];
+  suggestions: string[];
+  recommended_courses: { title: string; reason: string }[];
+  suitability_score: number | null;
+  suitability_note: string | null;
+  created_at: string;
+}
