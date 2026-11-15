@@ -1,17 +1,21 @@
 {
   "projectId": "71963847",
   "functions": {
+    "ai-mentor": {
+      "hasChanged": false,
+      "hash": "ed8796e727bf0a98e006ed1f3fc68ab9912676497c4f603847ecf5666ed5836a"
+    },
     "ai-recommendations": {
       "hasChanged": false,
       "hash": "48ab0ba143cb5350c4416c0e6e799b6a633cb401e470eb1a400c5f2841518c9d"
     },
+    "ai-resume": {
+      "hasChanged": false,
+      "hash": "6aa8a38385d25f577ac2c0fd547d6dd74483ae7b231875188d5006bc071b0adf"
+    },
     "ai-roadmap": {
       "hasChanged": false,
       "hash": "03826814350a0ccb5d5a8eea151f9e7a9a72cb4e84ada40bf5457a7fd1d503a7"
-    },
-    "ai-mentor": {
-      "hasChanged": false,
-      "hash": "ed8796e727bf0a98e006ed1f3fc68ab9912676497c4f603847ecf5666ed5836a"
     }
   }
 }

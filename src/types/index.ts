@@ -200,6 +200,7 @@ export interface ChatConversation {
 
 export interface ResumeAnalysis {
   id: string;
+  file_path: string;
   file_name: string;
   target_role: string;
   extracted_skills: string[];

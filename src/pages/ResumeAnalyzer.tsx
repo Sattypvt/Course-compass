@@ -198,7 +198,7 @@ export default function ResumeAnalyzer() {
   const handleDelete = async (a: ResumeAnalysis) => {
     setDeletingId(a.id);
     try {
-      await deleteResumeAnalysis(a.id, a.id ? `${a.file_name}` : '');
+      await deleteResumeAnalysis(a.id, a.file_path);
       setAnalyses((prev) => prev.filter((x) => x.id !== a.id));
     } catch {
       setError('Could not delete analysis.');
