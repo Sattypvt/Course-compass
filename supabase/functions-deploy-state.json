@@ -1,9 +1,17 @@
 {
   "projectId": "71963847",
   "functions": {
+    "ai-learning-assistant": {
+      "hasChanged": false,
+      "hash": "3d52a0c8fa88dea83dfd19abefe5f0f219564602ec160bc3a7a49e798071c080"
+    },
     "ai-mentor": {
       "hasChanged": false,
       "hash": "ed8796e727bf0a98e006ed1f3fc68ab9912676497c4f603847ecf5666ed5836a"
+    },
+    "ai-mock-interview": {
+      "hasChanged": false,
+      "hash": "b755849afbd1da8d63e4ea8b623a8076701dff827c37868f7c4e72fda9863f2e"
     },
     "ai-recommendations": {
       "hasChanged": false,
@@ -16,6 +24,10 @@
     "ai-roadmap": {
       "hasChanged": false,
       "hash": "03826814350a0ccb5d5a8eea151f9e7a9a72cb4e84ada40bf5457a7fd1d503a7"
+    },
+    "ai-skill-gap": {
+      "hasChanged": false,
+      "hash": "487bd7cafe5663bfa128bec9618aa527b7007ee42f054109ae30e92a710f4bef"
     }
   }
 }

@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import {
   Bookmark, Target, TrendingUp, BookOpen, Award, Sparkles, BarChart3,
   Flame, CalendarCheck, ArrowRight, Pencil, Check, MessageSquare, FileText,
-  Map, Lightbulb, AlertCircle,
+  Map, Lightbulb, AlertCircle, Mic, Brain, Plus, Trash2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
-import { Course, Career, CareerRoadmap, Recommendation, RoadmapProgress, AIRoadmap } from '@/types';
+import { Course, Career, CareerRoadmap, Recommendation, RoadmapProgress, AIRoadmap, MockInterview, LearningGoal } from '@/types';
 import { fetchWeeklyGoal, saveWeeklyGoal, fetchActivityCounts } from '@/lib/dashboard';
+import { fetchLearningGoals, createLearningGoal, updateLearningGoalStatus, deleteLearningGoal } from '@/lib/learningGoals';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 function BarChart({ data }: { data: { date: string; count: number }[] }) {
@@ -46,6 +47,10 @@ export default function Dashboard() {
   const [allRoadmaps, setAllRoadmaps] = useState<CareerRoadmap[]>([]);
   const [aiRoadmaps, setAiRoadmaps] = useState<AIRoadmap[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
+  const [interviews, setInterviews] = useState<MockInterview[]>([]);
+  const [skillGapCount, setSkillGapCount] = useState(0);
+  const [learningGoals, setLearningGoals] = useState<LearningGoal[]>([]);
+  const [newGoal, setNewGoal] = useState('');
   const [activity, setActivity] = useState<{ date: string; count: number }[]>([]);
   const [goal, setGoal] = useState<number>(3);
   const [editingGoal, setEditingGoal] = useState(false);
@@ -60,13 +65,16 @@ export default function Dashboard() {
     (async () => {
       if (!user) return;
       try {
-        const [savedRes, recRes, careersRes, progressRes, aiRoadmapsRes, resumesRes, goalRes, activityRes] = await Promise.all([
+        const [savedRes, recRes, careersRes, progressRes, aiRoadmapsRes, resumesRes, interviewsRes, skillGapRes, goalsRes, goalRes, activityRes] = await Promise.all([
           supabase.from('saved_courses').select('id, course_id, created_at, course:courses(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
           supabase.from('recommendations').select('id, course_id, reason, match_score, missing_skills, source, created_at, course:courses(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
           supabase.from('careers').select('*'),
           supabase.from('roadmap_progress').select('*').eq('user_id', user.id).eq('completed', true),
           supabase.from('ai_roadmaps').select('*, milestones:ai_roadmap_milestones(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
           supabase.from('resume_analyses').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+          supabase.from('mock_interviews').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
+          supabase.from('skill_assessments').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+          fetchLearningGoals(user.id),
           fetchWeeklyGoal(user.id),
           fetchActivityCounts(user.id, 42),
         ]);
@@ -77,6 +85,9 @@ export default function Dashboard() {
         setRoadmapProgress(progressRes.data as RoadmapProgress[] ?? []);
         setAiRoadmaps((aiRoadmapsRes.data ?? []) as unknown as AIRoadmap[]);
         setResumeCount(resumesRes.count ?? 0);
+        setInterviews((interviewsRes.data ?? []) as MockInterview[]);
+        setSkillGapCount(skillGapRes.count ?? 0);
+        setLearningGoals(goalsRes);
         if (goalRes !== null) { setGoal(goalRes); setGoalDraft(String(goalRes)); }
         setActivity(activityRes);
 
@@ -175,6 +186,12 @@ export default function Dashboard() {
   }
   if (resumeCount === 0) {
     nextActions.push({ label: 'Get your resume reviewed by AI before you apply anywhere', to: '/resume-analyzer', cta: 'Analyze resume' });
+  }
+  if (skillGapCount === 0) {
+    nextActions.push({ label: 'Run an AI skill gap analysis to see where you stand', to: '/skill-gap', cta: 'Analyze skills' });
+  }
+  if (interviews.length === 0) {
+    nextActions.push({ label: 'Practice a mock interview to prepare for real ones', to: '/mock-interview', cta: 'Start interview' });
   }
 
   // Insights — plain observations from real data, no fabrication.
@@ -476,30 +493,111 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* Mock Interview Performance */}
+        <div className="card p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <Mic className="h-5 w-5 text-violet-600" />
+            Mock Interviews
+          </h2>
+          {interviews.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-sm text-slate-500">No interviews yet.</p>
+              <Link to="/mock-interview" className="btn-secondary mt-3">Start Practice</Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {interviews.slice(0, 4).map((iv) => (
+                <Link key={iv.id} to="/mock-interview" className="block rounded-xl border border-slate-200 p-3 hover:border-violet-300 transition-colors">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-sm font-medium text-slate-900 line-clamp-1">{iv.target_role}</p>
+                    {iv.overall_score !== null && (
+                      <span className="text-sm font-bold text-violet-600 flex-shrink-0">{iv.overall_score}/100</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="badge bg-slate-100 text-slate-600 capitalize">{iv.difficulty}</span>
+                    <span className={`badge capitalize ${iv.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{iv.status}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Learning Goals */}
+        <div className="card p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <Target className="h-5 w-5 text-emerald-600" />
+            Learning Goals
+          </h2>
+          <div className="flex gap-2 mb-3">
+            <input
+              value={newGoal}
+              onChange={(e) => setNewGoal(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && newGoal.trim() && user) { createLearningGoal(newGoal.trim(), 'skill', null).then((g) => { if (g) setLearningGoals(prev => [g, ...prev]); setNewGoal(''); }).catch(() => {}); } }}
+              placeholder="Add a learning goal..."
+              className="input-field text-sm"
+            />
+            <button
+              onClick={() => { if (newGoal.trim() && user) { createLearningGoal(newGoal.trim(), 'skill', null).then((g) => { if (g) setLearningGoals(prev => [g, ...prev]); setNewGoal(''); }).catch(() => {}); } }}
+              className="btn-secondary flex-shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+          {learningGoals.length === 0 ? (
+            <p className="text-sm text-slate-500 py-4 text-center">Set goals to track your learning milestones.</p>
+          ) : (
+            <div className="space-y-2 max-h-[200px] overflow-y-auto scrollbar-hide">
+              {learningGoals.slice(0, 6).map((g) => (
+                <div key={g.id} className="flex items-center gap-2 rounded-xl border border-slate-200 p-2.5">
+                  <button
+                    onClick={() => { updateLearningGoalStatus(g.id, g.status === 'completed' ? 'active' : 'completed').then(() => setLearningGoals(prev => prev.map(x => x.id === g.id ? { ...x, status: x.status === 'completed' ? 'active' : 'completed' } : x))).catch(() => {}); }}
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border flex-shrink-0 ${g.status === 'completed' ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}`}
+                  >
+                    {g.status === 'completed' && <Check className="h-3 w-3" />}
+                  </button>
+                  <span className={`text-sm flex-1 min-w-0 ${g.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-700'}`}>{g.title}</span>
+                  <button onClick={() => { deleteLearningGoal(g.id).then(() => setLearningGoals(prev => prev.filter(x => x.id !== g.id))).catch(() => {}); }} className="text-red-500 hover:text-red-700 p-1 flex-shrink-0">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Quick links */}
         <div className="card p-6 lg:col-span-2">
           <h2 className="mb-4 text-lg font-semibold text-slate-900">Quick Links</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Link to="/ai-mentor" className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <Link to="/ai-mentor" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
               <MessageSquare className="h-5 w-5 text-violet-600" />
-              <div>
-                <p className="text-sm font-medium text-slate-900">AI Mentor</p>
-                <p className="text-xs text-slate-500">Ask anything about your path</p>
-              </div>
+              <p className="text-xs font-medium text-slate-900">AI Mentor</p>
             </Link>
-            <Link to="/resume-analyzer" className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+            <Link to="/skill-gap" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+              <Brain className="h-5 w-5 text-fuchsia-600" />
+              <p className="text-xs font-medium text-slate-900">Skill Gap</p>
+              <p className="text-[10px] text-slate-500">{skillGapCount} analyses</p>
+            </Link>
+            <Link to="/mock-interview" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+              <Mic className="h-5 w-5 text-violet-600" />
+              <p className="text-xs font-medium text-slate-900">Interviews</p>
+              <p className="text-[10px] text-slate-500">{interviews.length} sessions</p>
+            </Link>
+            <Link to="/learning-assistant" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+              <BookOpen className="h-5 w-5 text-emerald-600" />
+              <p className="text-xs font-medium text-slate-900">Learn</p>
+            </Link>
+            <Link to="/resume-analyzer" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
               <FileText className="h-5 w-5 text-fuchsia-600" />
-              <div>
-                <p className="text-sm font-medium text-slate-900">Resume Analyzer</p>
-                <p className="text-xs text-slate-500">{resumeCount} {resumeCount === 1 ? 'analysis' : 'analyses'} so far</p>
-              </div>
+              <p className="text-xs font-medium text-slate-900">Resume</p>
+              <p className="text-[10px] text-slate-500">{resumeCount} analyses</p>
             </Link>
-            <Link to="/roadmap-generator" className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
+            <Link to="/roadmap-generator" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
               <Map className="h-5 w-5 text-emerald-600" />
-              <div>
-                <p className="text-sm font-medium text-slate-900">AI Roadmaps</p>
-                <p className="text-xs text-slate-500">{aiRoadmaps.length} saved {aiRoadmaps.length === 1 ? 'roadmap' : 'roadmaps'}</p>
-              </div>
+              <p className="text-xs font-medium text-slate-900">Roadmaps</p>
+              <p className="text-[10px] text-slate-500">{aiRoadmaps.length} saved</p>
             </Link>
           </div>
         </div>

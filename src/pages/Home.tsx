@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Sparkles, Compass, Brain, Map, Briefcase, Target, TrendingUp, ArrowRight,
   PlayCircle, CheckCircle2, Users, BookOpen, Award, Zap, GraduationCap, Rocket,
+  FileText,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Course, Career, Job, Internship } from '@/types';
@@ -39,19 +40,21 @@ export default function Home() {
   const scrollToDemo = () => demoRef.current?.scrollIntoView({ behavior: 'smooth' });
 
   const features = [
-    { icon: Brain, title: 'AI-Powered Course Recommendations', desc: 'Get personalized course suggestions based on your interests, skills, and career goals.' },
-    { icon: Compass, title: 'Career Guidance', desc: 'Explore different career paths and understand what it takes to succeed in each field.' },
-    { icon: Map, title: 'Personalized Learning Roadmaps', desc: 'Follow step-by-step roadmaps that guide you from beginner to job-ready.' },
-    { icon: Briefcase, title: 'Job & Internship Discovery', desc: 'Find relevant job and internship opportunities matched to your skills and interests.' },
-    { icon: Target, title: 'Skill Gap Analysis', desc: 'Identify the skills you need to reach your career goals and find courses to bridge the gap.' },
-    { icon: TrendingUp, title: 'Learning Progress Tracking', desc: 'Track your progress through roadmaps and see how close you are to your goals.' },
+    { icon: Brain, title: 'AI-Powered Course Recommendations', desc: 'Get personalized course suggestions based on your interests, skills, and career goals using hybrid AI scoring.' },
+    { icon: Compass, title: 'AI Career Guidance Assistant', desc: 'Chat with an AI mentor that understands your background and suggests suitable career paths and next steps.' },
+    { icon: Map, title: 'Personalized AI Career Roadmaps', desc: 'Generate step-by-step roadmaps that adapt to your existing skills and guide you from beginner to job-ready.' },
+    { icon: Target, title: 'AI Skill Gap Analyzer', desc: 'Compare your skills against career requirements with a visual proficiency map and targeted course recommendations.' },
+    { icon: Briefcase, title: 'AI Mock Interviews', desc: 'Practice with role-specific interview questions, get instant AI feedback, scores, and improved answer suggestions.' },
+    { icon: BookOpen, title: 'AI Learning Assistant', desc: 'Get adaptive explanations of technical concepts at your level, plus AI-generated quizzes to test understanding.' },
+    { icon: FileText, title: 'AI Resume Analyzer', desc: 'Upload your resume for AI-powered evaluation against a target role, with missing keywords and improvement tips.' },
+    { icon: TrendingUp, title: 'Progress Tracking Dashboard', desc: 'Track roadmap progress, interview scores, skill gaps, and learning goals all in one intelligent dashboard.' },
   ];
 
   const stats = [
     { label: 'Courses Listed', value: '18+' },
     { label: 'Career Paths', value: '6' },
+    { label: 'AI Features', value: '7' },
     { label: 'Job Listings', value: '10+' },
-    { label: 'Mentors', value: '8' },
   ];
 
   const testimonials = [

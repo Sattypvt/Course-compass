@@ -8,9 +8,10 @@ const navLinks = [
   { label: 'Careers', path: '/careers' },
   { label: 'Roadmaps', path: '/roadmap-generator' },
   { label: 'AI Mentor', path: '/ai-mentor' },
+  { label: 'Skill Gap', path: '/skill-gap' },
+  { label: 'Interview', path: '/mock-interview' },
+  { label: 'Learn', path: '/learning-assistant' },
   { label: 'Resume', path: '/resume-analyzer' },
-  { label: 'Jobs', path: '/jobs' },
-  { label: 'Internships', path: '/internships' },
 ];
 
 export default function Navbar() {

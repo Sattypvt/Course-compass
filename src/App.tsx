@@ -15,6 +15,9 @@ import RoadmapGenerator from '@/pages/RoadmapGenerator';
 import RoadmapDetail from '@/pages/RoadmapDetail';
 import AIMentor from '@/pages/AIMentor';
 import ResumeAnalyzer from '@/pages/ResumeAnalyzer';
+import SkillGap from '@/pages/SkillGap';
+import MockInterview from '@/pages/MockInterview';
+import LearningAssistant from '@/pages/LearningAssistant';
 import Pricing from '@/pages/Pricing';
 import SourceCode from '@/pages/SourceCode';
 import Login from '@/pages/Login';
@@ -50,6 +53,9 @@ function AppRoutes() {
           <Route path="/roadmap-generator" element={<RoadmapGenerator />} />
           <Route path="/roadmap/:id" element={<RoadmapDetail />} />
           <Route path="/ai-mentor" element={<AIMentor />} />
+          <Route path="/skill-gap" element={<ProtectedRoute><SkillGap /></ProtectedRoute>} />
+          <Route path="/mock-interview" element={<ProtectedRoute><MockInterview /></ProtectedRoute>} />
+          <Route path="/learning-assistant" element={<ProtectedRoute><LearningAssistant /></ProtectedRoute>} />
           <Route path="/resume-analyzer" element={<ProtectedRoute><ResumeAnalyzer /></ProtectedRoute>} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/source-code" element={<SourceCode />} />
