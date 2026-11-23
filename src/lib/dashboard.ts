@@ -9,7 +9,12 @@ export type ActivityType =
   | 'milestone_uncompleted'
   | 'resume_analyzed'
   | 'mentor_chat'
-  | 'roadmap_generated';
+  | 'roadmap_generated'
+  | 'skill_gap_analyzed'
+  | 'mock_interview_completed'
+  | 'learning_session'
+  | 'goal_created'
+  | 'goal_completed';
 
 /** Fire-and-forget: logging an activity must never break the user's action. */
 export function logActivity(type: ActivityType): void {

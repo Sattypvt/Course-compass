@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Bookmark, Target, TrendingUp, BookOpen, Award, Sparkles, BarChart3,
   Flame, CalendarCheck, ArrowRight, Pencil, Check, MessageSquare, FileText,
-  Map, Lightbulb, AlertCircle, Mic, Brain, Plus, Trash2,
+  Map as MapIcon, Lightbulb, AlertCircle, Mic, Brain, Plus, Trash2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -140,7 +140,7 @@ export default function Dashboard() {
   if (loading) return <LoadingSpinner message="Loading your dashboard..." />;
 
   const totalStages = allRoadmaps.length;
-  const careerMatchMap = new Map<string, { career: Career; completed: number }>();
+  const careerMatchMap = new globalThis.Map<string, { career: Career; completed: number }>();
   allRoadmaps.forEach(stage => {
     const career = careers.find(c => c.id === stage.career_id);
     if (career) {
@@ -203,7 +203,7 @@ export default function Dashboard() {
   if (recommendations.length > 0 && savedCourses.length === 0) insights.push({ icon: Bookmark, tone: 'text-violet-600', text: 'You have recommendations but nothing saved. Save a course to start building your plan.' });
   if (aiMilestonesTotal > 0) {
     const pct = Math.round((aiMilestonesDone / aiMilestonesTotal) * 100);
-    insights.push({ icon: Map, tone: 'text-fuchsia-600', text: `You've completed ${aiMilestonesDone} of ${aiMilestonesTotal} AI roadmap steps (${pct}%).` });
+    insights.push({ icon: MapIcon, tone: 'text-fuchsia-600', text: `You've completed ${aiMilestonesDone} of ${aiMilestonesTotal} AI roadmap steps (${pct}%).` });
   }
 
   return (
@@ -595,7 +595,7 @@ export default function Dashboard() {
               <p className="text-[10px] text-slate-500">{resumeCount} analyses</p>
             </Link>
             <Link to="/roadmap-generator" className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 transition-colors hover:border-violet-300 hover:bg-violet-50/50">
-              <Map className="h-5 w-5 text-emerald-600" />
+              <MapIcon className="h-5 w-5 text-emerald-600" />
               <p className="text-xs font-medium text-slate-900">Roadmaps</p>
               <p className="text-[10px] text-slate-500">{aiRoadmaps.length} saved</p>
             </Link>

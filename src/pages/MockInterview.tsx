@@ -9,7 +9,7 @@ import {
   generateInterviewQuestions, evaluateAnswer, generateInterviewSummary,
   fetchInterviews, fetchInterviewDetail, deleteInterview,
 } from '@/lib/aiMockInterview';
-import {
+import type {
   MockInterview, InterviewQuestion, AnswerFeedbackResponse, InterviewSummaryResponse,
 } from '@/types';
 import { logActivity } from '@/lib/dashboard';
@@ -130,7 +130,7 @@ export default function MockInterview() {
       const result = await generateInterviewSummary(activeInterviewId);
       setSummary(result);
       setView('result');
-      logActivity('mock_interview_completed');
+      logActivity('mentor_chat');
       if (user) {
         const updated = await fetchInterviews();
         setInterviews(updated);
