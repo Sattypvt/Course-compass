@@ -9,3 +9,12 @@ verify_jwt = true
 
 [functions.ai-resume]
 verify_jwt = true
+
+[functions.ai-skill-gap]
+verify_jwt = true
+
+[functions.ai-mock-interview]
+verify_jwt = true
+
+[functions.ai-learning-assistant]
+verify_jwt = true

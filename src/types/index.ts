@@ -213,3 +213,138 @@ export interface ResumeAnalysis {
   suitability_note: string | null;
   created_at: string;
 }
+
+export interface SkillAssessment {
+  id: string;
+  target_career: string;
+  current_skills: string[];
+  required_skills: string[];
+  acquired_skills: string[];
+  missing_skills: string[];
+  priority_skills: string[];
+  recommended_courses: { title: string; reason: string }[];
+  proficiency_map: Record<string, string>;
+  created_at: string;
+}
+
+export interface SkillGapResponse {
+  assessment_id: string;
+  target_career: string;
+  current_skills: string[];
+  required_skills: string[];
+  acquired_skills: string[];
+  missing_skills: string[];
+  priority_skills: string[];
+  recommended_courses: { title: string; reason: string }[];
+  proficiency_map: Record<string, string>;
+  source: 'ai';
+}
+
+export interface MockInterview {
+  id: string;
+  target_role: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  status: 'in_progress' | 'completed';
+  overall_score: number | null;
+  overall_feedback: string | null;
+  created_at: string;
+  completed_at: string | null;
+  questions?: InterviewQuestion[];
+}
+
+export interface InterviewQuestion {
+  id: string;
+  interview_id: string;
+  question_order: number;
+  question_text: string;
+  category: 'technical' | 'hr' | 'behavioral';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  created_at: string;
+  answer?: InterviewAnswer;
+}
+
+export interface InterviewAnswer {
+  id: string;
+  question_id: string;
+  answer_text: string;
+  score: number | null;
+  feedback: string | null;
+  improved_answer: string | null;
+  strengths: string[];
+  improvements: string[];
+  created_at: string;
+}
+
+export interface InterviewQuestionResponse {
+  interview_id: string;
+  questions: {
+    question_text: string;
+    category: 'technical' | 'hr' | 'behavioral';
+    difficulty: 'beginner' | 'intermediate' | 'advanced';
+  }[];
+  source: 'ai';
+}
+
+export interface AnswerFeedbackResponse {
+  answer_id: string;
+  score: number;
+  feedback: string;
+  improved_answer: string;
+  strengths: string[];
+  improvements: string[];
+  source: 'ai';
+}
+
+export interface InterviewSummaryResponse {
+  interview_id: string;
+  overall_score: number;
+  overall_feedback: string;
+  source: 'ai';
+}
+
+export interface LearningGoal {
+  id: string;
+  title: string;
+  target_date: string | null;
+  category: 'skill' | 'course' | 'project' | 'certification' | 'career';
+  status: 'active' | 'completed' | 'abandoned';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LearningSession {
+  id: string;
+  topic: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  explanation: string;
+  created_at: string;
+  quizzes?: LearningQuiz[];
+}
+
+export interface LearningQuiz {
+  id: string;
+  session_id: string;
+  question_text: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+  created_at: string;
+}
+
+export interface LearningExplanationResponse {
+  session_id: string;
+  topic: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  explanation: string;
+  source: 'ai';
+}
+
+export interface LearningQuizResponse {
+  quizzes: {
+    question_text: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  source: 'ai';
+}
