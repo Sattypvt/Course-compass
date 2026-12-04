@@ -8,7 +8,7 @@ export async function generateInterviewQuestions(
   targetRole: string,
   difficulty: 'beginner' | 'intermediate' | 'advanced',
   currentSkills: string[]
-): Promise<{ interview_id: string; questions: { question_text: string; category: 'technical' | 'hr' | 'behavioral'; difficulty: string }[] }> {
+): Promise<{ interview_id: string; questions: { question_text: string; category: 'technical' | 'hr' | 'behavioral'; difficulty: 'beginner' | 'intermediate' | 'advanced' }[] }> {
   const response = await callEdgeFunction('ai-mock-interview', {
     action: 'generate_questions',
     target_role: targetRole,
