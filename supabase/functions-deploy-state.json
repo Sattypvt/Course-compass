@@ -3,31 +3,31 @@
   "functions": {
     "ai-learning-assistant": {
       "hasChanged": false,
-      "hash": "e60c9433da0c1254ab67e9ed7476c75a5940f2095eff7f8d23c8c3526373fd19"
+      "hash": "54803194792e3eef8362266c0064500bc7e353064cf61ea460558f7c27c63f7e"
     },
     "ai-mentor": {
       "hasChanged": false,
-      "hash": "f895a9c00420611bef9bc61d3e2f0054fde212de73f193b37bb30d4159c5f82e"
+      "hash": "a1500d25e47ef6f005cc13d72c5c551a65066b6cea6424d94cccd2b876a613be"
     },
     "ai-mock-interview": {
       "hasChanged": false,
-      "hash": "d61ad2f8f2ea4d1b808d67b1d196e36b732ff13df8c6c68cda38d309995f7363"
+      "hash": "bc87b1435412dcac202111e115bed70e8bc6645f967763d1665c26f7e9fe8311"
     },
     "ai-recommendations": {
       "hasChanged": false,
-      "hash": "b0bf56104e0b12990373e49eca5e3e41aba027c8b0934421319668c6e3e5362f"
+      "hash": "d3df28803748ffa9ac22aeb519c69a441bfd1b1006f8b5dc7b9413c25ab39539"
     },
     "ai-resume": {
       "hasChanged": false,
-      "hash": "2deb8b25e18daa2edda03a83af79d31c71b9dafb2b30ea35ab947c0d7a7f0786"
+      "hash": "fbf5b317deddad52b039721f6de7a362cdeae1a01731253f364d7f201f5ecfe0"
     },
     "ai-roadmap": {
       "hasChanged": false,
-      "hash": "3b931a522d053d28ce44056bf134254cd5079d7b616095b6f74a83f6c3103e06"
+      "hash": "1c5f8fd6b1fbcb7a2fa760938d07adabc0910cfa89134546c7b886d3e26fcb6b"
     },
     "ai-skill-gap": {
       "hasChanged": false,
-      "hash": "3c059a38f1f30b877ae21c3cfd38361b85a717cc9d4a60f8ca5f0aaa9aa8b31a"
+      "hash": "b34df86d5dd4fae61ffbefc2df15cf1ef26547ab091bc49cc3f9d65eb46710e2"
     }
   }
 }

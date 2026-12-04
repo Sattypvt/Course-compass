@@ -23,21 +23,22 @@
 
 - Framework: Vite + React
 - Backend/Database: Supabase (requires `.env` with Supabase URL, anon key, service-role key)
-- AI provider: Google Gemini; all seven AI functions migrated to the `gemini-flash-latest` alias so future model retirements don't break the app (original `gemini-2.0-flash` was shut down June 2026 and caused app-wide "AI service errors")
+- AI provider: Google Gemini; all seven AI functions use the Flash-Lite model (switched from `gemini-flash-latest` alias). Original `gemini-2.0-flash` was shut down June 2026 and caused app-wide "AI service errors"
+- Rationale for Flash-Lite: free tier ~500 requests/day vs ~20 for regular Flash, higher per-minute limits, separate quota bucket per model — sufficient for heavy demo use
+- Free-tier limits are not guaranteed and daily quota resets at midnight Pacific; paid-key option remains available as fallback
 - Error reporting improved in AI mentor so future failures surface real causes instead of generic messages
-- Sign-in fix shipped prior to the AI model fix
+- Sign-in fix shipped prior to the AI model fixes
 - Project deliverables include a zipped project and a PowerPoint presentation
 - Environment runs on Bolt's servers; no local folder for the user
-- GitHub push not possible from Bolt environment (no GitHub connection); user must upload manually or via local terminal with git
+- GitHub push not possible from Bolt environment; user must upload manually or via local terminal with git
 - Source zip excludes `node_modules`, build output, and `.env` secrets
-- Prior downloaded zips predate the sign-in and AI fixes; regeneration offered but not yet requested
 - Running locally: unzip → `npm install` → `npm run dev` + supply `.env`
 
 ## Open questions & assumptions
 
 - Target audience demographics (students vs professionals) unconfirmed
 - Full list of the seven AI features and their implementation details not fully inventoried
-- Whether user's downloaded zip predates fixes; regeneration pending user confirmation
+- Whether user's downloaded zip predates sign-in/AI fixes; regeneration pending user confirmation
 - Visual design, color palette, typography not yet defined
 - Deployment strategy not discussed
 - `.env.example` template and README polish offered but not yet confirmed by user
