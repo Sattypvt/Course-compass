@@ -28,6 +28,9 @@
 - Free-tier limits are not guaranteed and daily quota resets at midnight Pacific; paid-key option remains available as fallback
 - Error reporting improved in AI mentor so future failures surface real causes instead of generic messages
 - Sign-in fix shipped prior to the AI model fixes
+- **Vercel deployment fixed**: SPA routing issue — all routes except home returned 404 on direct load/refresh. Fixed by adding a rewrite rule in `vercel.json` so Vercel serves the app for every URL (Bolt preview handles this automatically)
+- The Vercel deployment already contained the latest code and correct Supabase URL; Vercel project must have Supabase URL and anon key set as Environment Variables (already configured on the live project)
+- User must apply fix outside Bolt: download refreshed `Course_Compass_Project.zip`, then either push new `vercel.json` to GitHub repo (triggers Vercel auto-redeploy) or re-import zip in Vercel
 - Project deliverables include a zipped project and a PowerPoint presentation
 - Environment runs on Bolt's servers; no local folder for the user
 - GitHub push not possible from Bolt environment; user must upload manually or via local terminal with git
@@ -38,7 +41,6 @@
 
 - Target audience demographics (students vs professionals) unconfirmed
 - Full list of the seven AI features and their implementation details not fully inventoried
-- Whether user's downloaded zip predates sign-in/AI fixes; regeneration pending user confirmation
+- Whether user will successfully redeploy with new `vercel.json`; confirmation pending
 - Visual design, color palette, typography not yet defined
-- Deployment strategy not discussed
 - `.env.example` template and README polish offered but not yet confirmed by user

@@ -30,6 +30,14 @@ A career guidance platform that helps users discover courses, explore career pat
 4. Run `npm run dev` to start the development server
 5. Run `npm run build` to create a production build
 
+## Deploying to Vercel
+
+The included `vercel.json` routes every URL to the app, so pages like
+`/dashboard` or `/ai-mentor` load correctly when opened directly or
+refreshed. No extra Vercel settings are needed beyond the `.env` values
+above, which must be added as Environment Variables in the Vercel
+project before deploying.
+
 ## Project Structure
 
 ```
