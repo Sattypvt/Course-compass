@@ -148,7 +148,7 @@ Guidelines:
     let geminiRes: Response;
     try {
       geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${geminiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -164,8 +164,15 @@ Guidelines:
     }
 
     if (!geminiRes.ok) {
-      const detail = geminiRes.status === 429 ? "AI rate limited" : "AI service error";
-      return jsonResponse({ error: detail, fallback: true }, 502);
+      let detail = "AI service error";
+      if (geminiRes.status === 429) detail = "AI rate limited";
+      else if (geminiRes.status === 400) detail = "AI request rejected (check GEMINI_API_KEY)";
+      else if (geminiRes.status === 401 || geminiRes.status === 403) detail = "AI key unauthorized";
+      else if (geminiRes.status === 404) detail = "AI model not found";
+      const bodyText = await geminiRes.text().catch(() => "");
+      const snippet = bodyText.slice(0, 200);
+      console.error("Gemini error", geminiRes.status, snippet);
+      return jsonResponse({ error: detail, fallback: true, ai_status: geminiRes.status, ai_detail: snippet }, 502);
     }
 
     const geminiData = await geminiRes.json();
