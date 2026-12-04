@@ -30,6 +30,7 @@ export async function callEdgeFunction(
 export async function edgeFunctionError(response: Response, fallback: string): Promise<string> {
   try {
     const body = await response.json();
+    if (body?.ai_detail) return `${body.error ?? fallback} — ${body.ai_detail}`;
     if (body?.error) return body.error;
   } catch {
     // keep fallback
