@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAnonKey, supabaseUrl } from '@/lib/supabase';
 
 /**
  * Fetch wrapper for edge functions that require a signed-in user.
@@ -11,10 +11,10 @@ export async function callEdgeFunction(
   body: unknown
 ): Promise<Response> {
   const { data: { session } } = await supabase.auth.getSession();
-  const token = session?.access_token ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const token = session?.access_token ?? supabaseAnonKey;
 
   const isForm = body instanceof FormData;
-  return fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${functionName}`, {
+  return fetch(`${supabaseUrl}/functions/v1/${functionName}`, {
     method: 'POST',
     headers: isForm
       ? { Authorization: `Bearer ${token}` }
