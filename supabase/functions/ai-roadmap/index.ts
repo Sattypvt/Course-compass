@@ -139,8 +139,14 @@ Rules: 4-6 milestones ordered beginner to advanced. Prefer free resources with r
     }
 
     if (!geminiRes.ok) {
-      const detail = geminiRes.status === 429 ? "AI rate limited" : "AI service error";
-      return jsonResponse({ error: detail, fallback: true }, 502);
+      let detail = "AI service error";
+      if (geminiRes.status === 429) detail = "AI rate limited";
+      else if (geminiRes.status === 400) detail = "AI request rejected (check GEMINI_API_KEY)";
+      else if (geminiRes.status === 401 || geminiRes.status === 403) detail = "AI key unauthorized";
+      else if (geminiRes.status === 404) detail = "AI model not found";
+      const bodyText = await geminiRes.text().catch(() => "");
+      console.error("Gemini error", geminiRes.status, bodyText.slice(0, 200));
+      return jsonResponse({ error: detail, fallback: true, ai_status: geminiRes.status, ai_detail: bodyText.slice(0, 200) }, 502);
     }
 
     const geminiData = await geminiRes.json();
