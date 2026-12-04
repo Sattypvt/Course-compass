@@ -1,6 +1,7 @@
 import { AIRoadmap, AIRoadmapMilestone } from '@/types';
 
 import { supabase as supabaseClient } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 interface AIRoadmapResponse {
   roadmap_id: string;
@@ -16,26 +17,14 @@ export async function generateAIRoadmap(
   currentSkills: string[],
   weeklyHours: number | null
 ): Promise<AIRoadmapResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-roadmap`;
-  const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-  };
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ target_career: targetCareer, current_skills: currentSkills, weekly_hours: weeklyHours }),
+  const response = await callEdgeFunction('ai-roadmap', {
+    target_career: targetCareer,
+    current_skills: currentSkills,
+    weekly_hours: weeklyHours,
   });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default message
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();

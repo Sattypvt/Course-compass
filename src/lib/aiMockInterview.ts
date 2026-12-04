@@ -1,40 +1,30 @@
-import {
-  MockInterview, InterviewQuestion, InterviewAnswer,
-  InterviewQuestionResponse, AnswerFeedbackResponse, InterviewSummaryResponse,
+import type {
+  MockInterview, InterviewQuestion, AnswerFeedbackResponse, InterviewSummaryResponse,
 } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 export async function generateInterviewQuestions(
   targetRole: string,
   difficulty: 'beginner' | 'intermediate' | 'advanced',
   currentSkills: string[]
-): Promise<InterviewQuestionResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mock-interview`;
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action: 'generate_questions', target_role: targetRole, difficulty, current_skills: currentSkills }),
+): Promise<{ interview_id: string; questions: { question_text: string; category: 'technical' | 'hr' | 'behavioral'; difficulty: string }[] }> {
+  const response = await callEdgeFunction('ai-mock-interview', {
+    action: 'generate_questions',
+    target_role: targetRole,
+    difficulty,
+    current_skills: currentSkills,
   });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();
   if (!data || typeof data.interview_id !== 'string' || !Array.isArray(data.questions)) {
     throw new Error('Unexpected AI response shape');
   }
-  return data as InterviewQuestionResponse;
+  return data;
 }
 
 export async function evaluateAnswer(
@@ -42,25 +32,15 @@ export async function evaluateAnswer(
   questionId: string,
   answerText: string
 ): Promise<AnswerFeedbackResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mock-interview`;
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action: 'evaluate_answer', interview_id: interviewId, question_id: questionId, answer_text: answerText }),
+  const response = await callEdgeFunction('ai-mock-interview', {
+    action: 'evaluate_answer',
+    interview_id: interviewId,
+    question_id: questionId,
+    answer_text: answerText,
   });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();
@@ -71,25 +51,13 @@ export async function evaluateAnswer(
 }
 
 export async function generateInterviewSummary(interviewId: string): Promise<InterviewSummaryResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mock-interview`;
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action: 'generate_summary', interview_id: interviewId }),
+  const response = await callEdgeFunction('ai-mock-interview', {
+    action: 'generate_summary',
+    interview_id: interviewId,
   });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();

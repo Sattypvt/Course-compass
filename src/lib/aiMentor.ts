@@ -1,5 +1,6 @@
 import { ChatConversation, ChatMessage } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 const DAILY_MENTOR_LIMIT = 50;
 
@@ -11,26 +12,10 @@ interface MentorResponse {
 }
 
 export async function sendMentorMessage(conversationId: string | null, message: string): Promise<MentorResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mentor`;
-  const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-  };
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ conversation_id: conversationId, message }),
-  });
+  const response = await callEdgeFunction('ai-mentor', { conversation_id: conversationId, message });
 
   if (!response.ok) {
-    let msg = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) msg = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(msg);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();
@@ -57,7 +42,7 @@ export async function fetchMessages(conversationId: string): Promise<ChatMessage
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: true })
     .limit(200);
-  if (error) throw new Error('Could not load messages');
+  if (error) throw new Error('Could not load conversations');
   return (data ?? []) as ChatMessage[];
 }
 

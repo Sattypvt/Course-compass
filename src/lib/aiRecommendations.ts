@@ -1,30 +1,16 @@
 import { Course, UserPreferences, RecommendationResult, AIRecommendationResponse } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 const DAILY_AI_LIMIT = 20;
 
 export async function fetchAIRecommendations(
   prefs: UserPreferences
 ): Promise<AIRecommendationResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-recommendations`;
-  const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-  };
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ preferences: prefs }),
-  });
+  const response = await callEdgeFunction('ai-recommendations', { preferences: prefs });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default message
-    }
+    const message = await edgeFunctionError(response, 'Request failed');
     const err = new Error(message) as Error & { fallback?: boolean };
     err.fallback = response.status >= 500 || response.status === 429;
     throw err;

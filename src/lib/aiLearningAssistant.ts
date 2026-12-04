@@ -1,29 +1,15 @@
-import { LearningSession, LearningExplanationResponse, LearningQuizResponse, LearningQuiz } from '@/types';
+import type { LearningSession, LearningExplanationResponse, LearningQuizResponse, LearningQuiz } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 export async function explainConcept(
   topic: string,
   level: 'beginner' | 'intermediate' | 'advanced'
 ): Promise<LearningExplanationResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-learning-assistant`;
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action: 'explain', topic, level }),
-  });
+  const response = await callEdgeFunction('ai-learning-assistant', { action: 'explain', topic, level });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();
@@ -34,25 +20,10 @@ export async function explainConcept(
 }
 
 export async function generateQuiz(sessionId: string): Promise<LearningQuizResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-learning-assistant`;
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action: 'generate_quiz', session_id: sessionId }),
-  });
+  const response = await callEdgeFunction('ai-learning-assistant', { action: 'generate_quiz', session_id: sessionId });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();

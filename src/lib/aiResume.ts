@@ -1,25 +1,16 @@
 import { ResumeAnalysis } from '@/types';
 import { supabase as supabaseClient } from '@/lib/supabase';
+import { edgeFunctionError } from '@/lib/edgeClient';
+import { callEdgeFunction } from '@/lib/edgeClient';
 
 export async function analyzeResume(file: File, targetRole: string): Promise<string> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-resume`;
-  const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-  };
   const form = new FormData();
   form.append('file', file);
   form.append('target_role', targetRole);
 
-  const response = await fetch(apiUrl, { method: 'POST', headers, body: form });
+  const response = await callEdgeFunction('ai-resume', form);
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
   const data = await response.json();
   if (!data || typeof data.analysis_id !== 'string') {

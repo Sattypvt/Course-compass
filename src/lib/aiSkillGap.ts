@@ -1,27 +1,12 @@
 import { SkillAssessment, SkillGapResponse } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { callEdgeFunction, edgeFunctionError } from '@/lib/edgeClient';
 
 export async function analyzeSkillGap(targetCareer: string, currentSkills: string[]): Promise<SkillGapResponse> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-skill-gap`;
-  const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-  };
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ target_career: targetCareer, current_skills: currentSkills }),
-  });
+  const response = await callEdgeFunction('ai-skill-gap', { target_career: targetCareer, current_skills: currentSkills });
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body?.error) message = body.error;
-    } catch {
-      // keep default
-    }
-    throw new Error(message);
+    throw new Error(await edgeFunctionError(response, 'Request failed'));
   }
 
   const data = await response.json();
