@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bookmark, Target, TrendingUp, BookOpen, Award, Sparkles, BarChart3,
@@ -156,14 +156,14 @@ export default function Dashboard() {
   const thisWeek = activity.slice(-7).reduce((n, d) => n + d.count, 0);
   const lastWeek = activity.slice(-14, -7).reduce((n, d) => n + d.count, 0);
   const weekDelta = thisWeek - lastWeek;
-  const streak = useMemo(() => {
+  const streak = (() => {
     let s = 0;
     for (let i = activity.length - 1; i >= 0; i--) {
       if (activity[i].count > 0) s++;
       else break;
     }
     return s;
-  }, [activity]);
+  })();
   const weekPct = Math.min(100, Math.round((thisWeek / Math.max(1, goal)) * 100));
 
   // Smart next best actions — most specific first.
