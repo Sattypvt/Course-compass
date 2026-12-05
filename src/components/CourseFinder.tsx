@@ -12,9 +12,69 @@ interface Props {
 }
 
 const educationLevels = ['High School', 'Some College', 'Diploma', "Bachelor's Degree", "Master's Degree", 'PhD', 'Self-Taught'];
-const academicYears = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Final Year', 'Graduated', 'Not a student'];
-const degrees = ['Computer Science', 'Information Technology', 'Electronics / Electrical', 'Mechanical / Civil', 'Business / Commerce', 'Science (Math, Physics, etc.)', 'Arts / Humanities', 'Other / Non-technical'];
-const fieldsOfInterest = ['Web Development', 'AI & Machine Learning', 'Data Analytics', 'Cybersecurity', 'Cloud Computing', 'UI/UX Design', 'Mobile Development', 'Computer Science', 'Data Science'];
+
+const academicStagesByEducation: Record<string, string[]> = {
+  'High School': ['Currently enrolled', 'Graduated'],
+  'Some College': ['1st year', '2nd year', '3rd year', '4th year', 'Final year', 'Graduated', 'Not currently studying'],
+  Diploma: ['1st year', '2nd year', 'Final year', 'Graduated', 'Not currently studying'],
+  "Bachelor's Degree": ['1st year', '2nd year', '3rd year', '4th year', 'Final year', 'Graduated', 'Not currently studying'],
+  "Master's Degree": ['Coursework', 'Research / thesis', 'Final stage', 'Graduated', 'Not currently studying'],
+  PhD: ['Coursework', 'Comprehensive exams', 'Research / dissertation', 'Graduated', 'Not currently studying'],
+  'Self-Taught': ['Learning independently', 'Building projects', 'Job-ready', 'Not currently learning'],
+};
+
+const degreeOptionsByEducation: Record<string, string[]> = {
+  'High School': ['Science', 'Commerce', 'Arts / Humanities', 'Vocational / Technical', 'Other'],
+  'Some College': ['BTech - Computer Engineering', 'BTech - Electrical Engineering', 'BTech - Mechanical Engineering', 'BTech - Civil Engineering', 'Bachelor of Science', 'Bachelor of Commerce', 'Arts / Humanities', 'Other'],
+  Diploma: ['Diploma - Computer Engineering', 'Diploma - Electrical Engineering', 'Diploma - Mechanical Engineering', 'Diploma - Civil Engineering', 'Business / Commerce Diploma', 'Other Diploma'],
+  "Bachelor's Degree": ['Computer Science / IT', 'Electrical / Electronics Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Business / Commerce', 'Science / Mathematics', 'Arts / Humanities', 'Other'],
+  "Master's Degree": ['Computer Science / IT', 'Electrical / Electronics Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Data Science / AI', 'Business / Management', 'Science / Mathematics', 'Other'],
+  PhD: ['Computer Science / IT', 'Electrical / Electronics Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Data Science / AI', 'Science / Mathematics', 'Business / Management', 'Arts / Humanities', 'Other Research Area'],
+  'Self-Taught': ['Software Development', 'Data / AI', 'Design', 'Business / Product', 'Other'],
+};
+
+const generalFieldsOfInterest = ['Web Development', 'AI & Machine Learning', 'Data Analytics', 'Cybersecurity', 'Cloud Computing', 'UI/UX Design', 'Mobile Development', 'Computer Science', 'Data Science'];
+
+const fieldsOfInterestByDegree: Record<string, string[]> = {
+  civil: ['CAD / AutoCAD', 'BIM / Revit', 'Structural Engineering', 'Construction Management', 'Surveying / Geomatics', 'Environmental Engineering', 'Project Planning'],
+  mechanical: ['CAD / AutoCAD', 'SolidWorks / 3D Design', 'Mechanical Design', 'Manufacturing', 'Thermodynamics', 'Robotics / Automation', 'Materials Engineering'],
+  electrical: ['Electrical CAD / Design', 'Circuit Design', 'Power Systems', 'Embedded Systems', 'Control Systems', 'MATLAB / Simulink', 'Renewable Energy'],
+  electronics: ['Electrical CAD / Design', 'Circuit Design', 'Embedded Systems', 'VLSI / Digital Design', 'Robotics / Automation', 'Control Systems', 'Signal Processing'],
+  computer: ['Software Development', 'Web Development', 'AI & Machine Learning', 'Data Analytics', 'Cybersecurity', 'Cloud Computing', 'Mobile Development'],
+  software: ['Software Development', 'Web Development', 'AI & Machine Learning', 'Data Analytics', 'Cybersecurity', 'Cloud Computing', 'Mobile Development'],
+  data: ['Data Analytics', 'Data Science', 'AI & Machine Learning', 'Statistics', 'SQL / Databases', 'Data Visualization', 'Python'],
+  design: ['UI/UX Design', 'Visual Design', 'Design Systems', 'User Research', 'Prototyping', 'Product Design'],
+  business: ['Business Analytics', 'Product Management', 'Project Management', 'Digital Marketing', 'Finance', 'Entrepreneurship'],
+};
+
+function getAcademicStages(educationLevel: string): string[] {
+  return academicStagesByEducation[educationLevel] ?? academicStagesByEducation['Some College'];
+}
+
+function getDegreeOptions(educationLevel: string): string[] {
+  return degreeOptionsByEducation[educationLevel] ?? degreeOptionsByEducation['Some College'];
+}
+
+function getFieldsOfInterest(degree: string, educationLevel: string): string[] {
+  const degreeLower = degree.toLowerCase();
+  const matchingEntry = Object.entries(fieldsOfInterestByDegree).find(([keyword]) => degreeLower.includes(keyword));
+  if (matchingEntry) return matchingEntry[1];
+  if (educationLevel === 'High School') return generalFieldsOfInterest;
+  return generalFieldsOfInterest;
+}
+
+function getAcademicStageTitle(educationLevel: string): string {
+  if (educationLevel === 'PhD') return 'Research Stage';
+  if (educationLevel === 'High School' || educationLevel === 'Self-Taught') return 'Current Status';
+  return 'Academic Stage';
+}
+
+function getDegreeStepTitle(educationLevel: string): string {
+  if (educationLevel === 'High School') return 'Study Focus';
+  if (educationLevel === 'PhD') return 'Research Area';
+  if (educationLevel === 'Self-Taught') return 'Learning Focus';
+  return 'Degree / Branch';
+}
 const skillsList = ['Python', 'JavaScript', 'HTML', 'CSS', 'React', 'Node.js', 'SQL', 'Java', 'C++', 'Git', 'Linux', 'Docker', 'AWS', 'Figma', 'Tableau', 'Machine Learning', 'Statistics', 'Networking'];
 const learningStyles = ['Video-based learning', 'Hands-on projects', 'Reading documentation', 'Interactive exercises', 'Mixed approach'];
 const careerGoals = ['AI/ML Engineer', 'Web Developer', 'Data Analyst', 'Cybersecurity Analyst', 'Cloud Engineer', 'UI/UX Designer', 'Data Scientist', 'Mobile Developer', 'Not sure yet'];
@@ -23,7 +83,7 @@ const timeOptions = ['Few hours per week', 'Part-time (10-15 hrs/week)', 'Modera
 
 const steps = [
   { title: 'Education Level', icon: GraduationCap, key: 'education_level' },
-  { title: 'Academic Year', icon: CalendarDays, key: 'academic_year' },
+  { title: 'Academic Stage', icon: CalendarDays, key: 'academic_year' },
   { title: 'Degree / Branch', icon: BookMarked, key: 'degree' },
   { title: 'Field of Interest', icon: Briefcase, key: 'field_of_interest' },
   { title: 'Existing Skills', icon: Wrench, key: 'existing_skills' },
@@ -61,6 +121,24 @@ export default function CourseFinder({ courses }: Props) {
         [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value],
       };
     });
+  };
+
+  const selectEducationLevel = (educationLevel: string) => {
+    setPrefs((prev) => ({
+      ...prev,
+      education_level: educationLevel,
+      academic_year: '',
+      degree: '',
+      field_of_interest: [],
+    }));
+  };
+
+  const selectDegree = (degree: string) => {
+    setPrefs((prev) => ({
+      ...prev,
+      degree,
+      field_of_interest: [],
+    }));
   };
 
   const isStepValid = (): boolean => {
@@ -324,12 +402,20 @@ export default function CourseFinder({ courses }: Props) {
           <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/20">
             <CurrentIcon className="h-6 w-6 text-white" />
           </div>
-          <h3 className="text-xl font-bold text-slate-900">{steps[step].title}</h3>
+          <h3 className="text-xl font-bold text-slate-900">
+            {currentKey === 'academic_year'
+              ? getAcademicStageTitle(prefs.education_level)
+              : currentKey === 'degree'
+              ? getDegreeStepTitle(prefs.education_level)
+              : steps[step].title}
+          </h3>
           <p className="mt-1 text-sm text-slate-500">
             {step === 0 && 'What is your highest level of education?'}
-            {step === 1 && 'Which year are you currently in?'}
-            {step === 2 && 'What are you studying (or your highest qualification)?'}
-            {step === 3 && 'Select one or more fields that interest you'}
+            {step === 1 && `Which stage best describes your ${prefs.education_level === 'PhD' ? 'research journey' : 'current status'}?`}
+            {step === 2 && 'Choose the degree, branch, or study focus that best matches you.'}
+            {step === 3 && (prefs.degree.toLowerCase().includes('civil')
+              ? 'Choose Civil Engineering interests. CAD / AutoCAD is included for this path.'
+              : 'Select one or more fields that match your study path and interests.')}
             {step === 4 && 'Select skills you already have (if any)'}
             {step === 5 && 'How do you prefer to learn?'}
             {step === 6 && 'What career are you aiming for?'}
@@ -344,7 +430,7 @@ export default function CourseFinder({ courses }: Props) {
             {educationLevels.map((level) => (
               <button
                 key={level}
-                onClick={() => setPrefs({ ...prefs, education_level: level })}
+                onClick={() => selectEducationLevel(level)}
                 className={`rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all ${
                   currentValue === level
                     ? 'border-violet-500 bg-violet-50 text-violet-700'
@@ -359,7 +445,7 @@ export default function CourseFinder({ courses }: Props) {
 
         {currentKey === 'academic_year' && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {academicYears.map((year) => (
+            {getAcademicStages(prefs.education_level).map((year) => (
               <button
                 key={year}
                 onClick={() => setPrefs({ ...prefs, academic_year: year })}
@@ -377,10 +463,10 @@ export default function CourseFinder({ courses }: Props) {
 
         {currentKey === 'degree' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {degrees.map((degree) => (
+            {getDegreeOptions(prefs.education_level).map((degree) => (
               <button
                 key={degree}
-                onClick={() => setPrefs({ ...prefs, degree })}
+                onClick={() => selectDegree(degree)}
                 className={`rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all ${
                   currentValue === degree
                     ? 'border-violet-500 bg-violet-50 text-violet-700'
@@ -468,7 +554,7 @@ export default function CourseFinder({ courses }: Props) {
         {/* Multi-select steps */}
         {currentKey === 'field_of_interest' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {fieldsOfInterest.map((field) => {
+            {getFieldsOfInterest(prefs.degree, prefs.education_level).map((field) => {
               const selected = (currentValue as string[]).includes(field);
               return (
                 <button

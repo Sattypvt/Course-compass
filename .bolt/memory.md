@@ -5,6 +5,7 @@
 - Project name: "Course Compass"
 - AI-powered educational and career guidance platform
 - Seven AI-driven features (per assistant summary), including: AI mentor chat, skill gap analyzer, mock interviews, plus course recommendations and interactive roadmaps
+- Homepage includes an onboarding questionnaire capturing education level, academic year/status, degree/branch, and career interests
 - Persistent database storage via Supabase
 - Audience likely students or career-changers seeking learning paths
 
@@ -17,6 +18,7 @@
 
 - Web-based platform built with Vite + React
 - Interactive roadmaps implied as a key UX element
+- Questionnaire UX principle: each step's options must align with the previous selection (dependent/cascading dropdowns); changing an earlier choice resets dependent answers
 - No specific design tokens or visual direction inferred yet
 
 ## Decisions, constraints & rationale
@@ -28,12 +30,17 @@
 - Free-tier limits are not guaranteed and daily quota resets at midnight Pacific; paid-key option remains available as fallback
 - Error reporting improved in AI mentor so future failures surface real causes instead of generic messages
 - Sign-in fix shipped prior to the AI model fixes
-- **Vercel deployment fixed**: SPA routing issue — all routes except home returned 404 on direct load/refresh. Fixed by adding a rewrite rule in `vercel.json` so Vercel serves the app for every URL (Bolt preview handles this automatically)
-- The Vercel deployment already contained the latest code and correct Supabase URL; Vercel project must have Supabase URL and anon key set as Environment Variables (already configured on the live project)
-- User must apply fix outside Bolt: download refreshed `Course_Compass_Project.zip`, then either push new `vercel.json` to GitHub repo (triggers Vercel auto-redeploy) or re-import zip in Vercel
+- **Vercel deployment fixed** (earlier): SPA routing 404s on non-home routes resolved via rewrite rule in `vercel.json`; Vercel project already has Supabase URL and anon key as Environment Variables
+- User must apply fixes outside Bolt: download refreshed `Course_Compass_Project.zip`, then push to GitHub (triggers Vercel auto-redeploy) or re-import zip in Vercel
+- **Onboarding questionnaire fixed**: was using one universal year list, degree list, and interest list for all users. Now context-aware:
+  - PhD shows research stages instead of "first/second/third year"
+  - High School shows enrollment status instead of academic years
+  - College offers specific BTech branches (electrical, mechanical, civil, etc.)
+  - Civil Engineering shows CAD/AutoCAD, BIM, structural, construction, surveying options instead of unrelated web-development choices
+- AI recommendation instructions updated to treat selected branch as a hard preference (e.g., Civil → CAD/BIM/structural topics); backend function redeployed
+- Questionnaire changes passed type checking and production build; source zip refreshed
 - Project deliverables include a zipped project and a PowerPoint presentation
-- Environment runs on Bolt's servers; no local folder for the user
-- GitHub push not possible from Bolt environment; user must upload manually or via local terminal with git
+- Environment runs on Bolt's servers; no local folder for the user; GitHub push not possible from Bolt
 - Source zip excludes `node_modules`, build output, and `.env` secrets
 - Running locally: unzip → `npm install` → `npm run dev` + supply `.env`
 
@@ -41,6 +48,6 @@
 
 - Target audience demographics (students vs professionals) unconfirmed
 - Full list of the seven AI features and their implementation details not fully inventoried
-- Whether user will successfully redeploy with new `vercel.json`; confirmation pending
+- Whether user has redeployed with the `vercel.json` fix and latest questionnaire changes; confirmation pending
 - Visual design, color palette, typography not yet defined
 - `.env.example` template and README polish offered but not yet confirmed by user

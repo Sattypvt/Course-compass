@@ -153,7 +153,13 @@ Respond with ONLY valid JSON (no extra text) in exactly this shape:
   "skill_gaps": ["<skills the student is missing for their career goal>"],
   "alternatives": [ { "course_id": "<id>", "reason": "<why this alternative helps>" } ]
 }
-Rules: 3-6 recommendations sorted by match_score descending. Only use course ids from the catalog. match_score must be an integer 0-100.`;
+Rules:
+- Return 3-6 recommendations sorted by match_score descending.
+- Only use course ids from the catalog.
+- match_score must be an integer 0-100.
+- Treat the degree and fields of interest as hard preferences, not optional hints.
+- Recommend courses that directly support the student's selected branch and fields. Do not recommend unrelated areas just because they are popular.
+- For Civil Engineering, prioritize CAD / AutoCAD, BIM / Revit, structural engineering, construction, surveying, project planning, and related technical courses. Do not recommend web development unless the student explicitly selected it as a field of interest.`;
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
